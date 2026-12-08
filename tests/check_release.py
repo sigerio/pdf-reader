@@ -36,6 +36,8 @@ def main():
     user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
     user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.IsIconic.argtypes = [wintypes.HWND]
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     user32.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
     windows = []
@@ -87,6 +89,26 @@ def main():
                 time.sleep(0.05)
             raise AssertionError(f"Expected {name} in title, got {value.value}")
 
+        forwarded = output / "第二份 PDF.pdf"
+        shutil.copyfile(sample, forwarded)
+        user32.ShowWindow(hwnd, 6)  # Minimize the original window before the external open.
+        second = subprocess.Popen([str(ROOT / "release" / "PDFReader.exe"), str(forwarded)],
+                                  cwd=output, env=env)
+        try:
+            assert second.wait(timeout=15) == 0, "Second launch did not forward successfully"
+        finally:
+            if second.poll() is None:
+                second.terminate()
+                second.wait(timeout=10)
+        wait_title(forwarded.name)
+        assert not user32.IsIconic(hwnd), "Existing window was not restored"
+        repeat = subprocess.run([str(ROOT / "release" / "PDFReader.exe"), str(forwarded)],
+                                cwd=output, env=env, timeout=15)
+        assert repeat.returncode == 0
+        user32.SetForegroundWindow(hwnd)
+        assert user32.GetForegroundWindow() == hwnd
+        shortcut(0x57)  # Close the forwarded tab once; duplicates must not remain.
+        wait_title(sample.name)
         shortcut(0x09)  # Ctrl+Tab
         wait_title("blank.pdf")
         shortcut(0x57)  # Ctrl+W
@@ -97,6 +119,8 @@ def main():
                   "exe": "release/PDFReader.exe", "window_title": title,
                   "startup_seconds": startup, "clean_environment": True,
                   "unicode_pdf_opened": True, "multi_file_launch": True,
+                  "second_launch_forwarded": True, "duplicate_external_open_reused": True,
+                  "minimized_window_restored": True,
                   "tab_switch_and_close": True, "exit_code": process.returncode}
         (output / "release-check.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(report, ensure_ascii=True, indent=2))

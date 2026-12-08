@@ -563,6 +563,15 @@ class ReaderWindow(QMainWindow):
         for path in paths:
             self.open_document(path)
 
+    def open_external_documents(self, paths):
+        if self.isMinimized():
+            self.showNormal()
+        else:
+            self.show()
+        self.raise_()
+        self.activateWindow()
+        self.open_documents(paths)
+
     def open_document(self, path):
         path = Path(path).resolve()
         for index in range(self.tabs.count()):

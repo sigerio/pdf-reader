@@ -14,6 +14,11 @@ Windows 11 x64 的 PDF 阅读器，采用 Acrobat 风格的顶部标签页、阅
 `_internal` 中是必要的运行库，不能只复制 EXE 或删除此目录。
 EXE 未进行商业代码签名。
 
+首次使用时，右键 PDF →“打开方式”→“选择其他应用”，选择此目录下的
+`PDFReader.exe` 并选择“始终”。之后双击 PDF 会打开阅读器；若阅读器已经运行，
+文件会在原窗口中新增标签，重复文件切换到已有标签，最小化窗口恢复显示。
+无需管理员权限。更新到此版本后，请先关闭旧版窗口再启动新版。
+
 ## 操作
 
 | 操作 | 使用方式 |
@@ -55,6 +60,7 @@ cd pdf-reader
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .venv\Scripts\python.exe tests\test_reader.py
+.venv\Scripts\python.exe tests\test_single_instance.py
 .venv\Scripts\python.exe build.py
 ```
 

@@ -41,11 +41,13 @@ git clone https://github.com/sigerio/pdf-reader.git
 
 ```powershell
 .venv\Scripts\python.exe tests\test_reader.py
+.venv\Scripts\python.exe tests\test_single_instance.py
 ```
 
 测试会显示 Qt 窗口，请在已登录的 Windows 桌面会话中运行。
 测试 PDF 已包含在 `tests/fixtures`，无需准备个人文档。
 覆盖多标签、搜索、目录、缩放、拖动、导航、中文、密码及文件资源释放。
+单实例测试使用多个独立进程，验证文件转交、并发启动、异常退出恢复和非法通信输入。
 截图写入 `build/validation`。
 
 仅在需要重新生成 PDF 夹具时，额外安装 `pypdf` 并运行 `tests/make_fixtures.py`；
@@ -84,6 +86,7 @@ release/
 
 此检查使用精简环境变量启动实际发布包，验证中文文件路径、多文件打开、标签切换、
 标签关闭和退出。它会短暂激活阅读器并发送快捷键，运行时请勿操作键盘或切换窗口。
+还会再次启动 EXE，验证第二个文件转交到原窗口、重复文件复用标签和最小化恢复。
 结果写入 `build/validation/release-check.json`，截图写入 `build/validation/release.png`。
 
 ## 版本与分发
